@@ -8,7 +8,7 @@ Free tool by **Every-Soft** to track how your chess openings actually perform.
 
 - Complete opening database as a tree: **White / Black → first move (e4, d4, c4, Nf3, other / against e4, against d4, other) → opening → variations**, expandable and searchable.
 - 160 openings and 815 variations included, from the Ruy Lopez, Sicilian, French and Caro-Kann to the Dutch, Grünfeld, London System, Bird and Sokolski.
-- Record results at every opening and variation with **+Win / +Draw / +Loss** buttons (and −W/−D/−L to correct). Scoring is points for:against — win 1-0, draw 0.5:0.5, loss 0-1 — with games, score and **win percentage** calculated automatically.
+- Record results at every opening and variation with **+Win / +Draw / +Loss** buttons (and −W/−D/−L to correct). Scoring is points for:against — win 1-0, draw 0.5:0.5, loss 0-1 — with games, **wins, draws and losses** (rolled up from all sub-variations), score and **win percentage** shown at every opening and variation and calculated automatically.
 - Results roll up: variation results count toward their opening and further up the tree, plus any results you enter directly at a level.
 - A **note field** at every opening and variation for plans, traps and ideas.
 - **Add your own** opening or variation anywhere if something is missing; custom entries can be deleted, built-in entries can have their statistics and note cleared.
