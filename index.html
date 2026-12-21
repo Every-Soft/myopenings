@@ -24,6 +24,9 @@ main{max-width:1100px;margin:auto;padding:0 16px 24px}
 .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 6px;border-radius:8px}
 .row:hover{background:var(--hover)}
 .toggle{width:28px;height:28px;padding:0;flex:none}
+.toggleBtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;text-align:left;background:transparent;border-color:transparent}
+.toggleBtn:hover{background:var(--hover);border-color:transparent}
+.toggleBtn .arrow{flex:none;width:20px;text-align:center}
 .name{font-weight:600}.alias{color:var(--muted);font-weight:400;font-size:13px}
 .lvl0>.row .name{font-size:19px}.lvl1>.row .name{font-size:17px}
 .stats{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -39,7 +42,6 @@ footer{max-width:1100px;margin:auto;padding:0 16px 28px;color:var(--muted);font-
 footer a{color:var(--accent)}
 .warn{background:#fff3cd;color:#664d03;border-radius:8px;padding:10px 12px;margin:10px 0}
 @media (prefers-color-scheme:dark){.warn{background:#3a2f10;color:#f0d48a}}
-.name[data-act]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .preview{margin:4px 0 10px 34px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
 .board{display:grid;grid-template-columns:repeat(8,1fr);width:min(272px,82vw);border:2px solid var(--border);border-radius:6px;overflow:hidden;flex:none}
 .sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,6vw,26px);line-height:1;position:relative}
@@ -129,6 +131,7 @@ function statsText(node){
 }
 let query='';
 let openPreviewId=null;
+let toggleOverride={};
 function matches(node){
  if(!query)return true;
  const q=query.toLowerCase();
@@ -142,6 +145,7 @@ function highlight(text){
  return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+query.length))+'</mark>'+esc(text.slice(i+query.length));
 }
 function isOpen(node){
+ if(toggleOverride[node.id]!=null)return toggleOverride[node.id];
  if(query)return matches(node);
  if(state.open[node.id]!=null)return state.open[node.id];
  return node.level<1;
@@ -153,8 +157,8 @@ function renderNode(node){
  const showBtns=node.level>=2;
  let h='<div class="node lvl'+node.level+(node.level===0?' root':'')+'" data-id="'+esc(node.id)+'">';
  h+='<div class="row">';
- h+=hasKids?'<button class="toggle" data-act="toggle" data-id="'+esc(node.id)+'">'+(open?'▾':'▸')+'</button>':'<span class="toggle"></span>';
- h+='<span class="name"'+(node.level>=2?' data-act="preview" data-id="'+esc(node.id)+'" title="'+esc(T().preview)+'"':'')+'>'+highlight(node.name)+(node.alias?' <span class="alias">('+highlight(node.alias)+')</span>':'')+'</span>';
+ const nameHtml='<span class="name">'+highlight(node.name)+(node.alias?' <span class="alias">('+highlight(node.alias)+')</span>':'')+'</span>';
+ h+=hasKids?'<button class="toggleBtn" data-act="toggle" data-id="'+esc(node.id)+'" aria-expanded="'+open+'"><span class="arrow">'+(open?'▾':'▸')+'</span>'+nameHtml+'</button>':'<span class="toggle"></span>'+nameHtml;
  const st=statsText(node); if(st)h+='<span class="stats">'+st+'</span>';
  h+='<span class="btns">';
  if(showBtns){
@@ -368,7 +372,7 @@ function setAllOpen(nodes,val){nodes.forEach(n=>{state.open[n.id]=val;setAllOpen
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const id=b.dataset.id,act=b.dataset.act;
- if(act==='toggle'){const n=findNode(tree,id);state.open[id]=!isOpen(n);save();render();}
+ if(act==='toggle'){const n=findNode(tree,id);const v=!isOpen(n);state.open[id]=v;toggleOverride[id]=v;save();render();}
  else if(act==='preview'){
    openPreviewId=openPreviewId===id?null:id;render();
    if(openPreviewId){const el=document.querySelector('[data-preview="'+CSS.escape(id)+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});}
@@ -407,10 +411,10 @@ document.addEventListener('input',e=>{
    save();
  }
 });
-$('#search').addEventListener('input',e=>{query=e.target.value.trim();render();});
+$('#search').addEventListener('input',e=>{query=e.target.value.trim();toggleOverride={};render();});
 $('#lang').addEventListener('change',e=>{state.lang=e.target.value;save();render();});
-$('#expandAll').onclick=()=>{setAllOpen(tree,true);save();render();};
-$('#collapseAll').onclick=()=>{setAllOpen(tree,false);tree.forEach(n=>state.open[n.id]=true);save();render();};
+$('#expandAll').onclick=()=>{toggleOverride={};setAllOpen(tree,true);save();render();};
+$('#collapseAll').onclick=()=>{toggleOverride={};setAllOpen(tree,false);tree.forEach(n=>state.open[n.id]=true);save();render();};
 $('#exportBtn').onclick=()=>{
  const blob=new Blob([JSON.stringify({app:'myopenings',version:1,state},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
