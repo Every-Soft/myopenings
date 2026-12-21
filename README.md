@@ -13,6 +13,7 @@ Free tool by **Every-Soft** to track how your chess openings actually perform.
 - A **note field** at every opening and variation for plans, traps and ideas.
 - **Add your own** opening or variation anywhere if something is missing; custom entries can be deleted, built-in entries can have their statistics and note cleared.
 - Search across all names with highlighting.
+- **Position preview:** click an opening or variation (or its ♞ button) to see the defining position on a small chessboard, with ECO code, database name and move sequence; the last move is highlighted and the board is flipped in the Black repertoire. Entries without their own line show the parent entry's position, labelled as such. Opening lines come from the [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) dataset (CC0).
 
 ## Languages
 
